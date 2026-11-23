@@ -1,5 +1,7 @@
 import type { GraphQLFormattedError } from 'graphql'
 
+import { logger } from '../../infrastructure/logger.js'
+
 const CLIENT_SAFE_ERROR_CODES = new Set([
     'BAD_REQUEST',
     'BAD_USER_INPUT',
@@ -13,23 +15,12 @@ const CLIENT_SAFE_ERROR_CODES = new Set([
 ])
 
 function logGraphQLError(error: unknown): void {
-    const errorDetails = error instanceof Error
-        ? {
-              name: error.name,
-              message: error.message,
-              stack: error.stack,
-          }
-        : {
-              value: error,
-          }
-
-    console.error(
-        JSON.stringify({
-            timestamp: new Date().toISOString(),
-            level: 'error',
+    logger.error(
+        {
+            err: error instanceof Error ? error : undefined,
             event: 'graphql.error',
-            ...errorDetails,
-        }),
+        },
+        'Unexpected GraphQL error',
     )
 }
 

@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from 'express'
 
+import { logger } from '../../infrastructure/logger.js'
 import { AppError } from '../errors/AppError.js'
 
 export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
@@ -16,12 +17,19 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
     const message = isOperationalError ? error.message : 'Something went wrong. Please try again later.'
 
     if (!isOperationalError || statusCode >= 500) {
-        console.error('[Express Error]', {
-            method: req.method,
-            path: req.originalUrl,
-            statusCode,
-            error,
-        })
+        logger.error(
+            {
+                err: error,
+                request: {
+                    method: req.method,
+                    path: req.originalUrl,
+                },
+                statusCode,
+                code,
+                isOperationalError,
+            },
+            'Express req failed',
+        )
     }
 
     res.status(statusCode).json({
