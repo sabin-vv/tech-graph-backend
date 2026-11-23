@@ -8,7 +8,7 @@ import { withPrismaErrorHandling } from '../lib/errors/PrismaError.js'
 import { consumeSignupVerification, createSignupOtp, verifySignupOtp } from '../lib/otp.js'
 import { prisma } from '../lib/prisma.js'
 import { assertObjectExists, createAvatarReadUrl, createAvatarUploadUrl } from '../lib/s3.js'
-import { type Context,requireAuth } from './context.js'
+import { type Context, requireAuth } from './context.js'
 
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024
 const AVATAR_CONTENT_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
@@ -654,7 +654,7 @@ export const resolvers: Resolvers<Context> = {
             if (!password) throw createGraphQLError('Password is required', GQL_ERROR_CODES.BAD_USER_INPUT)
 
             const user = await prisma.user.findUnique({ where: { email: normalizedEmail } })
-            if (!user) throw createGraphQLError('Invalid credentials', GQL_ERROR_CODES.INVALID_CREDENTIALS)
+            if (!user) throw createGraphQLError('User not found', GQL_ERROR_CODES.INVALID_CREDENTIALS)
 
             const validPassword = await bcrypt.compare(password, user.passwordHash)
 
@@ -770,11 +770,8 @@ export const resolvers: Resolvers<Context> = {
                 throw createGraphQLError('Avatar image must be 5 MB or smaller', GQL_ERROR_CODES.BAD_USER_INPUT)
             }
 
-            const extension = input.contentType === 'image/jpeg'
-                ? 'jpg'
-                : input.contentType === 'image/png'
-                    ? 'png'
-                    : 'webp'
+            const extension =
+                input.contentType === 'image/jpeg' ? 'jpg' : input.contentType === 'image/png' ? 'png' : 'webp'
             const objectKey = `avatars/${userId}/${crypto.randomUUID()}.${extension}`
             const uploadUrl = await createAvatarUploadUrl(objectKey, input.contentType)
 
