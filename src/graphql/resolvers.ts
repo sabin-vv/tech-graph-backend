@@ -30,8 +30,17 @@ const defaultUserSettings = {
 
 const userSettingsOptions = {
     language: ['en', 'es', 'ko', 'ja', 'hi', 'fr', 'de'],
-    timeZone: ['local', 'UTC'],
-    dateFormat: ['yyyy-MM-dd', 'MM/dd/yyyy', 'dd/MM/yyyy'],
+    timeZone: [
+        'local',
+        'Asia/Kolkata',
+        'UTC',
+        'America/New_York',
+        'America/Los_Angeles',
+        'Europe/London',
+        'Europe/Berlin',
+        'Asia/Tokyo',
+    ],
+    dateFormat: ['yyyy-MM-dd', 'MM/dd/yyyy', 'dd/MM/yyyy', 'dd MMM yyyy'],
     theme: ['light', 'dark'],
     accentColor: ['violet', 'blue', 'teal', 'amber'],
 } as const
