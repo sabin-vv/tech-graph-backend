@@ -4,11 +4,14 @@ import { readFile } from 'node:fs/promises'
 
 import { ApolloServer } from '@apollo/server'
 import { expressMiddleware } from '@as-integrations/express5'
+import { toNodeHandler } from 'better-auth/node'
 import cors from 'cors'
 import express from 'express'
 
-import { type Context,createContext } from './graphql/context.js'
+import { type Context, createContext } from './graphql/context.js'
 import { resolvers } from './graphql/resolvers.js'
+import { logger } from './infrastructure/logger.js'
+import { auth } from './lib/betterAuth.js'
 import { formatGraphQLError } from './lib/errors/formatGraphQLError.js'
 import { errorHandler } from './lib/middleware/errorHandler.js'
 import { notFoundHandler } from './lib/middleware/notFoundHandler.js'
@@ -29,12 +32,16 @@ const graphqlServer = new ApolloServer<Context>({
 
 await graphqlServer.start()
 
-app.use(express.json())
 app.use(
     cors({
         origin: 'http://localhost:3000',
+        credentials: true,
     }),
 )
+
+app.all('/api/auth/{*any}', toNodeHandler(auth))
+
+app.use(express.json())
 
 app.use(
     '/graphql',
@@ -45,7 +52,7 @@ app.use(
     }),
 )
 connectRedis().catch((err) => {
-    console.error('OTP features are unavailable', err)
+    logger.error('OTP features are unavailable', err)
 })
 
 app.get('/', (req, res) => {
@@ -58,6 +65,6 @@ app.use(notFoundHandler)
 app.use(errorHandler)
 
 app.listen(PORT, () => {
-    console.log(`Server started at Port ${PORT}`)
-    console.log(`Graphql Server started`)
+    logger.info(`Server started at Port ${PORT}`)
+    logger.info(`Graphql Server started`)
 })
