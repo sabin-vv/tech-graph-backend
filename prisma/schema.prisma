@@ -45,12 +45,21 @@ enum ActivityEntity {
   profile
 }
 
+enum AuthProvider {
+  google
+  github
+}
+
 model User {
   id    String @id @default(uuid())
   name  String
   email String @unique
 
-  passwordHash String
+  emailVerified Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  passwordHash String?
 
   jobTitle  String?
   location  String?
@@ -58,11 +67,77 @@ model User {
   skills    String[] @default([])
   avatarUrl String?
 
+  oauthAccounts OAuthAccount[]
+
   knowledge   Knowledge[]
   connections Connection[]
   resources   Resource[]
   activities  Activity[]
   settings    UserSettings?
+  sessions    Session[]
+  accounts    Account[]
+}
+
+model OAuthAccount {
+  id String @id @default(uuid())
+
+  provider          AuthProvider
+  providerAccountId String
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime
+  updatedAt DateTime
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@index([identifier])
 }
 
 model UserSettings {
