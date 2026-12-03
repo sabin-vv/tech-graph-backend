@@ -5,8 +5,9 @@
     "type": "module",
     "main": "index.js",
     "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1",
+        "test": "tsx --test test/auth.test.ts",
         "lint": "eslint .",
+        "build": "tsc && node scripts/copy-schema.mjs",
         "postinstall": "prisma skills sync || exit 0",
         "dev": "tsx watch src/server.ts",
         "codegen": "graphql-codegen --config codegen.ts",

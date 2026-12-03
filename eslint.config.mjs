@@ -3,7 +3,7 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort'
 
 export default [
     {
-        ignores: ['node_modules/**', 'src/generated/**'],
+        ignores: ['node_modules/**', 'dist/**', 'src/generated/**'],
     },
     {
         files: ['src/**/*.ts'],
