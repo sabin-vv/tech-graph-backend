@@ -142,7 +142,6 @@ input SignupInput {
 }
 
 type AuthPayload {
-  token: String!
   user: User!
 }
 
@@ -253,6 +252,7 @@ type Mutation {
   verifySignupOtp(email: String!, challengeId: ID!, otp: String!): VerifyOtpPayload!
   signup(input: SignupInput!, verificationToken: String!): AuthPayload!
   login(email: String!, password: String!): AuthPayload!
+  logout: Boolean!
   changePassword(currentPassword: String!, newPassword: String!): Boolean!
   updateProfile(input: UpdateProfileInput!): User!
   updateUserSettings(input: UpdateUserSettingsInput!): UserSettings!

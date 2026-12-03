@@ -24,7 +24,7 @@ export const authMutations: MutationResolvers<Context> = {
 
     verifySignupOtp: async (_, { email, challengeId, otp }) => verifySignupOtp(email, challengeId, otp),
 
-    signup: async (_, { input, verificationToken }) => {
+    signup: async (_, { input, verificationToken }, context) => {
         const name = input.name.trim()
         const email = input.email.trim().toLowerCase()
         const password = input.password
@@ -68,14 +68,14 @@ export const authMutations: MutationResolvers<Context> = {
         )
 
         const token = createAuthToken(user.id)
+        context.setAuthCookie(token)
 
         return {
-            token,
             user,
         }
     },
 
-    login: async (_, { email, password }) => {
+    login: async (_, { email, password }, context) => {
         const normalizedEmail = email.trim().toLowerCase()
         if (!normalizedEmail) throw createGraphQLError('Email is required', GQL_ERROR_CODES.BAD_USER_INPUT)
         if (!password) throw createGraphQLError('Password is required', GQL_ERROR_CODES.BAD_USER_INPUT)
@@ -89,11 +89,16 @@ export const authMutations: MutationResolvers<Context> = {
         if (!validPassword) throw createGraphQLError('Invalid credentials', GQL_ERROR_CODES.INVALID_CREDENTIALS)
 
         const token = createAuthToken(user.id)
+        context.setAuthCookie(token)
 
         return {
-            token,
             user,
         }
+    },
+
+    logout: async (_, __, context) => {
+        context.clearAuthCookie()
+        return true
     },
 
     changePassword: async (_, { currentPassword, newPassword }, context) => {

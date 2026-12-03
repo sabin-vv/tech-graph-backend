@@ -46,8 +46,8 @@ app.use(express.json())
 app.use(
     '/graphql',
     expressMiddleware(graphqlServer, {
-        context: async ({ req }) => {
-            return createContext(req)
+        context: async ({ req, res }) => {
+            return createContext(req, res)
         },
     }),
 )
