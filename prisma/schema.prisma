@@ -76,6 +76,23 @@ model User {
   settings    UserSettings?
   sessions    Session[]
   accounts    Account[]
+  refreshTokens RefreshToken[]
+}
+
+model RefreshToken {
+  id                 String    @id @default(uuid())
+  tokenHash          String    @unique
+  familyId           String
+  userId             String
+  expiresAt          DateTime
+  createdAt          DateTime  @default(now())
+  revokedAt          DateTime?
+  replacedByTokenHash String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
 }
 
 model OAuthAccount {

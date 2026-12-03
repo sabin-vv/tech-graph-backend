@@ -15,9 +15,21 @@ const getJwtSecret = (): string => {
     return secret
 }
 
+const getAccessTokenExpiresInSeconds = (): number => {
+    const expiresIn = process.env.JWT_ACCESS_EXPIRES_IN?.trim()
+    const match = expiresIn?.match(/^(\d+)\s*(s|m|h|d)$/i)
+    if (!match) return 15 * 60
+
+    const amount = Number(match[1])
+    const multiplier = { s: 1, m: 60, h: 60 * 60, d: 24 * 60 * 60 }[
+        match[2]!.toLowerCase() as 's' | 'm' | 'h' | 'd'
+    ]
+    return amount * multiplier
+}
+
 export const createAuthToken = (userId: string) => {
     return jwt.sign({ userId }, getJwtSecret(), {
-        expiresIn: '7d',
+        expiresIn: getAccessTokenExpiresInSeconds(),
     })
 }
 

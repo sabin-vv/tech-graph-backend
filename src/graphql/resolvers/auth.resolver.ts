@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 
 import type { MutationResolvers, QueryResolvers } from '../../generated/graphql.js'
 import { createAuthToken } from '../../lib/auth.js'
+import { createAuthSession } from '../../lib/authSession.js'
 import { createGraphQLError, GQL_ERROR_CODES } from '../../lib/errors/GraphQLError.js'
 import { withPrismaErrorHandling } from '../../lib/errors/PrismaError.js'
 import { consumeSignupVerification, createSignupOtp, verifySignupOtp } from '../../lib/otp.js'
@@ -67,8 +68,8 @@ export const authMutations: MutationResolvers<Context> = {
             }),
         )
 
-        const token = createAuthToken(user.id)
-        context.setAuthCookie(token)
+        const session = await createAuthSession(user.id, createAuthToken(user.id))
+        context.setAuthCookies(session.accessToken, session.refreshToken)
 
         return {
             user,
@@ -88,8 +89,8 @@ export const authMutations: MutationResolvers<Context> = {
 
         if (!validPassword) throw createGraphQLError('Invalid credentials', GQL_ERROR_CODES.INVALID_CREDENTIALS)
 
-        const token = createAuthToken(user.id)
-        context.setAuthCookie(token)
+        const session = await createAuthSession(user.id, createAuthToken(user.id))
+        context.setAuthCookies(session.accessToken, session.refreshToken)
 
         return {
             user,
@@ -97,7 +98,7 @@ export const authMutations: MutationResolvers<Context> = {
     },
 
     logout: async (_, __, context) => {
-        context.clearAuthCookie()
+        await context.clearAuthSession()
         return true
     },
 
