@@ -9,7 +9,7 @@ import cors from 'cors'
 import express from 'express'
 
 import { type Context, createContext } from './graphql/context.js'
-import { resolvers } from './graphql/resolvers.js'
+import { resolvers } from './graphql/resolvers/index.js'
 import { logger } from './infrastructure/logger.js'
 import { auth } from './lib/betterAuth.js'
 import { formatGraphQLError } from './lib/errors/formatGraphQLError.js'
