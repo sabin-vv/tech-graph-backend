@@ -74,6 +74,26 @@ type ActivityPage {
   hasMore: Boolean!
 }
 
+enum SearchCategory {
+  knowledge
+  connection
+  resource
+}
+
+type SearchResult {
+  id: ID!
+  category: SearchCategory!
+  title: String!
+  subtitle: String!
+  href: String!
+}
+
+type SearchPage {
+  items: [SearchResult!]!
+  nextCursor: String
+  hasMore: Boolean!
+}
+
 type DashboardSummary {
   knowledgeCount: Int!
   connectionCount: Int!
@@ -153,6 +173,7 @@ type Query {
   dashboardSummary: DashboardSummary!
   userSettings: UserSettings!
   me: User
+  globalSearch(query: String!, limit: Int = 20, cursor: String): SearchPage!
 }
 
 input CreateKnowledgeInput {

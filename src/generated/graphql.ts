@@ -253,6 +253,7 @@ export type Query = {
   connections: Array<Connection>;
   connectionsByKnowledge: Array<Connection>;
   dashboardSummary: DashboardSummary;
+  globalSearch: SearchPage;
   knowledge: Array<Knowledge>;
   knowledgeById?: Maybe<Knowledge>;
   me?: Maybe<User>;
@@ -265,6 +266,13 @@ export type Query = {
 
 export type QueryConnectionsByKnowledgeArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type QueryGlobalSearchArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  query: Scalars['String']['input'];
 };
 
 
@@ -318,6 +326,29 @@ export const ResourceType = {
 } as const;
 
 export type ResourceType = typeof ResourceType[keyof typeof ResourceType];
+export const SearchCategory = {
+  Connection: 'connection',
+  Knowledge: 'knowledge',
+  Resource: 'resource'
+} as const;
+
+export type SearchCategory = typeof SearchCategory[keyof typeof SearchCategory];
+export type SearchPage = {
+  __typename?: 'SearchPage';
+  hasMore: Scalars['Boolean']['output'];
+  items: Array<SearchResult>;
+  nextCursor?: Maybe<Scalars['String']['output']>;
+};
+
+export type SearchResult = {
+  __typename?: 'SearchResult';
+  category: SearchCategory;
+  href: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  subtitle: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+};
+
 export type SignupInput = {
   email: Scalars['String']['input'];
   name: Scalars['String']['input'];
@@ -487,6 +518,9 @@ export type ResolversTypes = ResolversObject<{
   Relation: Relation;
   Resource: ResolverTypeWrapper<Resource>;
   ResourceType: ResourceType;
+  SearchCategory: SearchCategory;
+  SearchPage: ResolverTypeWrapper<SearchPage>;
+  SearchResult: ResolverTypeWrapper<SearchResult>;
   SignupInput: SignupInput;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   UpdateConnectionInput: UpdateConnectionInput;
@@ -520,6 +554,8 @@ export type ResolversParentTypes = ResolversObject<{
   Mutation: Record<PropertyKey, never>;
   Query: Record<PropertyKey, never>;
   Resource: Resource;
+  SearchPage: SearchPage;
+  SearchResult: SearchResult;
   SignupInput: SignupInput;
   String: Scalars['String']['output'];
   UpdateConnectionInput: UpdateConnectionInput;
@@ -620,6 +656,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   connections?: Resolver<Array<ResolversTypes['Connection']>, ParentType, ContextType>;
   connectionsByKnowledge?: Resolver<Array<ResolversTypes['Connection']>, ParentType, ContextType, RequireFields<QueryConnectionsByKnowledgeArgs, 'id'>>;
   dashboardSummary?: Resolver<ResolversTypes['DashboardSummary'], ParentType, ContextType>;
+  globalSearch?: Resolver<ResolversTypes['SearchPage'], ParentType, ContextType, RequireFields<QueryGlobalSearchArgs, 'limit' | 'query'>>;
   knowledge?: Resolver<Array<ResolversTypes['Knowledge']>, ParentType, ContextType>;
   knowledgeById?: Resolver<Maybe<ResolversTypes['Knowledge']>, ParentType, ContextType, RequireFields<QueryKnowledgeByIdArgs, 'id'>>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
@@ -641,6 +678,20 @@ export type ResourceResolvers<ContextType = any, ParentType extends ResolversPar
   url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   user?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
   userId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+}>;
+
+export type SearchPageResolvers<ContextType = any, ParentType extends ResolversParentTypes['SearchPage'] = ResolversParentTypes['SearchPage']> = ResolversObject<{
+  hasMore?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  items?: Resolver<Array<ResolversTypes['SearchResult']>, ParentType, ContextType>;
+  nextCursor?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type SearchResultResolvers<ContextType = any, ParentType extends ResolversParentTypes['SearchResult'] = ResolversParentTypes['SearchResult']> = ResolversObject<{
+  category?: Resolver<ResolversTypes['SearchCategory'], ParentType, ContextType>;
+  href?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  subtitle?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 }>;
 
 export type UserResolvers<ContextType = any, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = ResolversObject<{
@@ -681,6 +732,8 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   Mutation?: MutationResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   Resource?: ResourceResolvers<ContextType>;
+  SearchPage?: SearchPageResolvers<ContextType>;
+  SearchResult?: SearchResultResolvers<ContextType>;
   User?: UserResolvers<ContextType>;
   UserSettings?: UserSettingsResolvers<ContextType>;
   VerifyOtpPayload?: VerifyOtpPayloadResolvers<ContextType>;
