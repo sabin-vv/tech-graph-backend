@@ -753,7 +753,7 @@ export const resolvers: Resolvers<Context> = {
             if (!password) throw createGraphQLError('Password is required', GQL_ERROR_CODES.BAD_USER_INPUT)
 
             const user = await prisma.user.findUnique({ where: { email: normalizedEmail } })
-            if (!user) throw createGraphQLError('User not found', GQL_ERROR_CODES.INVALID_CREDENTIALS)
+            if (!user || !user.passwordHash) throw createGraphQLError('Invalid credentials', GQL_ERROR_CODES.INVALID_CREDENTIALS)
 
             const validPassword = await bcrypt.compare(password, user.passwordHash)
 
@@ -770,7 +770,7 @@ export const resolvers: Resolvers<Context> = {
             const userId = requireAuth(context)
             const user = await prisma.user.findUnique({ where: { id: userId } })
 
-            if (!user) throw createGraphQLError('User not found', GQL_ERROR_CODES.NOT_FOUND)
+            if (!user || !user.passwordHash) throw createGraphQLError('Password authentication is unavailable for this account', GQL_ERROR_CODES.BAD_USER_INPUT)
             const validPassword = await bcrypt.compare(currentPassword, user.passwordHash)
             if (!validPassword)
                 throw createGraphQLError('Current password is incorrect', GQL_ERROR_CODES.BAD_USER_INPUT)
