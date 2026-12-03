@@ -17,9 +17,17 @@ interface StoredOtp {
 
 const normalizeEmail = (email: string): string => email.trim().toLowerCase()
 
+const getOtpSecret = (): string => {
+    const secret = process.env.OTP_SECRET
+    if (!secret) {
+        throw new Error('OTP_SECRET is not configured')
+    }
+    return secret
+}
+
 const hashOtp = (email: string, otp: string): string =>
     createHash('sha256')
-        .update(`${process.env.OTP_SECRET ?? process.env.JWT_SECRET ?? 'techgraph-otp'}:${email}:${otp}`)
+        .update(`${getOtpSecret()}:${email}:${otp}`)
         .digest('hex')
 
 const getOtpKey = (challengeId: string): string => `otp:signup:${challengeId}`
