@@ -5,6 +5,7 @@
     "type": "module",
     "main": "index.js",
     "scripts": {
+        "start": "node dist/server.js",
         "test": "tsx --test test/auth.test.ts",
         "lint": "eslint .",
         "build": "tsc && node scripts/copy-schema.mjs && node scripts/resolve-aliases.mjs",
