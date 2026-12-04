@@ -8,6 +8,7 @@ import { toNodeHandler } from 'better-auth/node'
 import cors from 'cors'
 import express from 'express'
 
+import { env } from './config/env.js'
 import { type Context, createContext } from './graphql/context.js'
 import { resolvers } from './graphql/resolvers/index.js'
 import { logger } from './infrastructure/logger.js'
@@ -19,7 +20,7 @@ import { connectRedis } from './lib/redis.js'
 
 const app = express()
 
-const PORT = 4000
+const PORT = env.PORT
 
 const typeDefs = await readFile(new URL('./graphql/schema.graphql', import.meta.url), 'utf8')
 
