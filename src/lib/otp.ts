@@ -1,5 +1,7 @@
 import { createHash, randomInt, randomUUID, timingSafeEqual } from 'node:crypto'
 
+import { env } from '@config/env'
+
 import { sendSignupOtpEmail } from './email.js'
 import { createGraphQLError, GQL_ERROR_CODES } from './errors/GraphQLError.js'
 import { client } from './redis.js'
@@ -18,7 +20,7 @@ interface StoredOtp {
 const normalizeEmail = (email: string): string => email.trim().toLowerCase()
 
 const getOtpSecret = (): string => {
-    const secret = process.env.OTP_SECRET
+    const secret = env.OTP_SECRET
     if (!secret) {
         throw new Error('OTP_SECRET is not configured')
     }
@@ -26,9 +28,7 @@ const getOtpSecret = (): string => {
 }
 
 const hashOtp = (email: string, otp: string): string =>
-    createHash('sha256')
-        .update(`${getOtpSecret()}:${email}:${otp}`)
-        .digest('hex')
+    createHash('sha256').update(`${getOtpSecret()}:${email}:${otp}`).digest('hex')
 
 const getOtpKey = (challengeId: string): string => `otp:signup:${challengeId}`
 const getRateKey = (email: string): string => `otp:signup:rate:${email}`

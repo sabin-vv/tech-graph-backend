@@ -1,3 +1,4 @@
+import { env } from '@config/env'
 import type { Request, Response } from 'express'
 
 export const ACCESS_COOKIE_NAME = 'techgraph_access'
@@ -16,22 +17,22 @@ const parseDurationMs = (value: string | undefined, fallback: number): number =>
 }
 
 const parseSameSite = (): 'strict' | 'lax' | 'none' => {
-    const value = process.env.AUTH_COOKIE_SAME_SITE?.trim().toLowerCase()
+    const value = env.AUTH_COOKIE_SAME_SITE?.trim().toLowerCase()
     return value === 'strict' || value === 'none' ? value : 'lax'
 }
 
-const accessCookieName = process.env.AUTH_ACCESS_COOKIE_NAME?.trim() || ACCESS_COOKIE_NAME
-const refreshCookieName = process.env.AUTH_REFRESH_COOKIE_NAME?.trim() || REFRESH_COOKIE_NAME
-const accessCookieMaxAge = parseDurationMs(process.env.JWT_ACCESS_EXPIRES_IN, 15 * 60 * 1000)
+const accessCookieName = env.AUTH_ACCESS_COOKIE_NAME?.trim() || ACCESS_COOKIE_NAME
+const refreshCookieName = env.AUTH_REFRESH_COOKIE_NAME?.trim() || REFRESH_COOKIE_NAME
+const accessCookieMaxAge = parseDurationMs(env.JWT_ACCESS_EXPIRES_IN, 15 * 60 * 1000)
 const refreshCookieMaxAge = parseDurationMs(
-    process.env.JWT_REFRESH_EXPIRES_IN_DAYS ? `${process.env.JWT_REFRESH_EXPIRES_IN_DAYS}d` : undefined,
+    env.JWT_REFRESH_EXPIRES_IN_DAYS ? `${env.JWT_REFRESH_EXPIRES_IN_DAYS}d` : undefined,
     30 * 24 * 60 * 60 * 1000,
 )
-const cookieSecure = process.env.AUTH_COOKIE_SECURE
-    ? process.env.AUTH_COOKIE_SECURE.trim().toLowerCase() === 'true'
-    : process.env.NODE_ENV === 'production'
+const cookieSecure = env.AUTH_COOKIE_SECURE
+    ? env.AUTH_COOKIE_SECURE.trim().toLowerCase() === 'true'
+    : env.NODE_ENV === 'production'
 const cookieSameSite = parseSameSite()
-const cookieDomain = process.env.AUTH_COOKIE_DOMAIN?.trim()
+const cookieDomain = env.AUTH_COOKIE_DOMAIN?.trim()
 
 const cookieOptions = {
     httpOnly: true,

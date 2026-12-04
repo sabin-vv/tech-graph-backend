@@ -1,11 +1,12 @@
+import { env } from '@config/env'
 import { Resend } from 'resend'
 
 import { createGraphQLError, GQL_ERROR_CODES } from './errors/GraphQLError.js'
 
 export const sendSignupOtpEmail = async (email: string, otp: string): Promise<void> => {
-    const apiKey = process.env.RESEND_API_KEY
+    const apiKey = env.RESEND_API_KEY
 
-    if (process.env.NODE_ENV !== 'production') {
+    if (env.NODE_ENV !== 'production') {
         console.info(`[SIGNUP OTP] ${email}: ${otp}`)
         return
     }

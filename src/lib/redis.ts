@@ -1,8 +1,9 @@
+import { env } from '@config/env'
 import { createClient } from 'redis'
 
 import { createGraphQLError, GQL_ERROR_CODES } from './errors/GraphQLError.js'
 
-const REDIS_URL = process.env.REDIS_URL || ''
+const REDIS_URL = env.REDIS_URL || ''
 
 export const client = createClient({
     url: REDIS_URL,

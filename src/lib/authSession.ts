@@ -1,11 +1,13 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 
+import { env } from '@config/env'
+
 import { createAuthToken } from './auth.js'
 import { AppError } from './errors/AppError.js'
 import { prisma } from './prisma.js'
 
 const getRefreshTokenTtlMs = (): number => {
-    const days = Number.parseInt(process.env.JWT_REFRESH_EXPIRES_IN_DAYS ?? '30', 10)
+    const days = Number.parseInt(env.JWT_REFRESH_EXPIRES_IN_DAYS ?? '30', 10)
     return (Number.isFinite(days) && days > 0 ? days : 30) * 24 * 60 * 60 * 1000
 }
 
