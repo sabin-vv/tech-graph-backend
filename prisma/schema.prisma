@@ -69,24 +69,24 @@ model User {
 
   oauthAccounts OAuthAccount[]
 
-  knowledge   Knowledge[]
-  connections Connection[]
-  resources   Resource[]
-  activities  Activity[]
-  settings    UserSettings?
-  sessions    Session[]
-  accounts    Account[]
+  knowledge     Knowledge[]
+  connections   Connection[]
+  resources     Resource[]
+  activities    Activity[]
+  settings      UserSettings?
+  sessions      Session[]
+  accounts      Account[]
   refreshTokens RefreshToken[]
 }
 
 model RefreshToken {
-  id                 String    @id @default(uuid())
-  tokenHash          String    @unique
-  familyId           String
-  userId             String
-  expiresAt          DateTime
-  createdAt          DateTime  @default(now())
-  revokedAt          DateTime?
+  id                  String    @id @default(uuid())
+  tokenHash           String    @unique
+  familyId            String
+  userId              String
+  expiresAt           DateTime
+  createdAt           DateTime  @default(now())
+  revokedAt           DateTime?
   replacedByTokenHash String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
