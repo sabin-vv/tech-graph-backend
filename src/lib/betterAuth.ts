@@ -12,6 +12,12 @@ export const auth = betterAuth({
     basePath: '/api/auth',
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [env.CLIENT_URL!],
+    advanced: {
+        defaultCookieAttributes: {
+            sameSite: 'none',
+            secure: true,
+        },
+    },
     emailAndPassword: {
         enabled: false,
     },
