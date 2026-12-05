@@ -22,6 +22,15 @@ const app = express()
 
 const PORT = env.PORT
 
+const DEFAULT_ALLOWED_ORIGINS = ['http://localhost:3000', 'https://tech-graph-eight.vercel.app']
+
+const allowedOrigins = [
+    ...DEFAULT_ALLOWED_ORIGINS,
+    ...(env.CLIENT_URL?.split(',') ?? [])
+        .map((origin) => origin.trim().replace(/\/$/, ''))
+        .filter(Boolean),
+]
+
 const typeDefs = await readFile(new URL('./graphql/schema.graphql', import.meta.url), 'utf8')
 
 const graphqlServer = new ApolloServer<Context>({
@@ -35,7 +44,7 @@ await graphqlServer.start()
 
 app.use(
     cors({
-        origin: 'http://localhost:3000',
+        origin: allowedOrigins,
         credentials: true,
     }),
 )
