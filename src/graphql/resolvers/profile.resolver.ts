@@ -9,6 +9,8 @@ const MAX_AVATAR_SIZE = 5 * 1024 * 1024
 const AVATAR_CONTENT_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
 export const profileUserResolvers: UserResolvers<Context> = {
+    hasPassword: (user) =>
+        Boolean((user as { passwordHash?: string | null }).passwordHash),
     avatarUrl: async (user) => {
         if (!user.avatarUrl) return null
         if (user.avatarUrl.startsWith('http')) return user.avatarUrl

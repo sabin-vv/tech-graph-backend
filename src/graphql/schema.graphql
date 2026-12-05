@@ -9,6 +9,7 @@ type User {
   bio: String
   skills: [String!]!
   avatarUrl: String
+  hasPassword: Boolean
 }
 
 enum KnowledgeType {
